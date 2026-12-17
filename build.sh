@@ -12,5 +12,8 @@ for s in 16 32 128 256 512; do
   sips -z $((s*2)) $((s*2)) assets/icon.png --out "$ICONSET/icon_${s}x${s}@2x.png" >/dev/null
 done
 iconutil -c icns "$ICONSET" -o build/FireVol.app/Contents/Resources/FireVol.icns
-codesign --force --sign - build/FireVol.app
+# Sign with $SIGN_ID if given (a stable identity keeps macOS permissions across rebuilds),
+# otherwise with a "FireVol Local Signing" certificate if you made one, otherwise ad-hoc.
+SIGN_ID="${SIGN_ID:-$(security find-identity -p codesigning 2>/dev/null | awk -F'"' '/FireVol Local Signing/ {print $2; exit}')}"
+codesign --force --sign "${SIGN_ID:--}" build/FireVol.app
 echo "built build/FireVol.app"

@@ -53,26 +53,10 @@ By default FireVol controls every output that has no volume control. To limit it
 defaults write io.github.florianfreyd.firevol deviceMatch "Fireface"
 ```
 
-To handle the keys yourself, for example from Hammerspoon, turn off its key handling and send it distributed notifications named `io.github.florianfreyd.firevol.up`, `.down` and `.mute`:
+FireVol can also be driven from scripts and automation tools. It listens for the distributed notifications `io.github.florianfreyd.firevol.up`, `.down` and `.mute`. To leave the volume keys to another tool, turn off its own key handling:
 
 ```sh
 defaults write io.github.florianfreyd.firevol disableKeys -bool true
-```
-
-If macOS will not add FireVol to the Accessibility list, use this route. A Hammerspoon example:
-
-```lua
-local ID = "io.github.florianfreyd.firevol"
-local KEYS = { SOUND_UP = "up", SOUND_DOWN = "down", MUTE = "mute" }
-volumeKeys = hs.eventtap.new({ hs.eventtap.event.types.systemDefined }, function(ev)
-  local k = ev:systemKey()
-  local action = k and KEYS[k.key]
-  local dev = hs.audiodevice.defaultOutputDevice()
-  -- only for outputs without a volume control, while FireVol runs
-  if not action or not dev or dev:volume() ~= nil or hs.application.get(ID) == nil then return false end
-  if k.down then hs.distributednotifications.post(ID .. "." .. action, nil, nil) end
-  return true
-end):start()
 ```
 
 Restart it after a settings change with `launchctl kickstart -k gui/$(id -u)/io.github.florianfreyd.firevol`.
