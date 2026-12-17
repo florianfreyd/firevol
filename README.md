@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/icon.png" width="160" alt="FireVol icon"></p>
+
 # FireVol
 
 Mac volume keys for audio outputs that have no volume control.
@@ -39,7 +41,7 @@ This builds the app into `~/Applications` and starts it at every login. On first
 | Permission | Where | Why |
 | --- | --- | --- |
 | System Audio Recording | Privacy & Security > Screen & System Audio Recording | To tap the output audio |
-| Accessibility | Privacy & Security > Accessibility | To catch the volume keys |
+| Accessibility (called Device Control and Data Access on newer macOS) | Privacy & Security | To catch the volume keys |
 
 Remove it with `./uninstall.sh`.
 
@@ -55,6 +57,22 @@ To handle the keys yourself, for example from Hammerspoon, turn off its key hand
 
 ```sh
 defaults write io.github.florianfreyd.firevol disableKeys -bool true
+```
+
+If macOS will not add FireVol to the Accessibility list, use this route. A Hammerspoon example:
+
+```lua
+local ID = "io.github.florianfreyd.firevol"
+local KEYS = { SOUND_UP = "up", SOUND_DOWN = "down", MUTE = "mute" }
+volumeKeys = hs.eventtap.new({ hs.eventtap.event.types.systemDefined }, function(ev)
+  local k = ev:systemKey()
+  local action = k and KEYS[k.key]
+  local dev = hs.audiodevice.defaultOutputDevice()
+  -- only for outputs without a volume control, while FireVol runs
+  if not action or not dev or dev:volume() ~= nil or hs.application.get(ID) == nil then return false end
+  if k.down then hs.distributednotifications.post(ID .. "." .. action, nil, nil) end
+  return true
+end):start()
 ```
 
 Restart it after a settings change with `launchctl kickstart -k gui/$(id -u)/io.github.florianfreyd.firevol`.

@@ -4,6 +4,8 @@
 <dict>
 	<key>CFBundleExecutable</key>
 	<string>FireVol</string>
+	<key>CFBundleIconFile</key>
+	<string>FireVol</string>
 	<key>CFBundleIdentifier</key>
 	<string>io.github.florianfreyd.firevol</string>
 	<key>CFBundleName</key>
