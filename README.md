@@ -90,6 +90,23 @@ FireVol turns the signal down before it reaches the hardware. Any hiss from the 
 - `build.sh` signs ad-hoc unless you have a code signing identity (set `SIGN_ID`). With ad-hoc signing, macOS may ask for the permissions again after a rebuild.
 - Logs go to `~/Library/Logs/FireVol.log`, only on start, device changes and audio glitches.
 
+## FAQ
+
+**Why can't I change the volume of my audio interface on a Mac?**
+Many pro audio interfaces leave volume to their own hardware knob or mixer software, so macOS gets no volume control and greys out the volume keys. FireVol adds a software volume in front of the interface.
+
+**My RME Fireface volume keys don't work. Does FireVol help?**
+Yes. That is the setup FireVol was built and tested on (Fireface UCX II).
+
+**Why can't I control the volume of my HDMI or DisplayPort monitor on a Mac?**
+Most monitors give macOS no volume control over HDMI or DisplayPort. FireVol uses the same mechanism for them. This case is untested so far, so feedback is welcome.
+
+**Is FireVol a free alternative to SoundSource?**
+For this one job, yes. FireVol only brings back the volume keys for outputs without a volume control. SoundSource does much more (per-app volume, effects, routing).
+
+**Does it change the sound quality?**
+At 100% the audio passes through untouched. Below 100% it is scaled in 32-bit float, which you will not hear at normal listening levels.
+
 ## License
 
 MIT
