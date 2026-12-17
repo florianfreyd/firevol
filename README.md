@@ -59,6 +59,24 @@ FireVol can also be driven from scripts and automation tools. It listens for the
 defaults write io.github.florianfreyd.firevol disableKeys -bool true
 ```
 
+For example, with [Hammerspoon](https://www.hammerspoon.org):
+
+```lua
+local ID = "io.github.florianfreyd.firevol"
+local KEYS = { SOUND_UP = "up", SOUND_DOWN = "down", MUTE = "mute" }
+volumeKeys = hs.eventtap.new({ hs.eventtap.event.types.systemDefined }, function(ev)
+  local k = ev:systemKey()
+  local action = k and KEYS[k.key]
+  local dev = hs.audiodevice.defaultOutputDevice()
+  -- only for outputs without a volume control, while FireVol runs
+  if not action or not dev or dev:volume() ~= nil or hs.application.get(ID) == nil then return false end
+  if k.down then hs.distributednotifications.post(ID .. "." .. action, nil, nil) end
+  return true
+end):start()
+```
+
+This route also helps on Macs whose device management blocks the Accessibility permission for new apps.
+
 Restart it after a settings change with `launchctl kickstart -k gui/$(id -u)/io.github.florianfreyd.firevol`.
 
 ## Tip: hiss
@@ -67,7 +85,9 @@ FireVol turns the signal down before it reaches the hardware. Any hiss from the 
 
 ## Notes
 
-- The app is ad-hoc signed. After a rebuild, macOS may ask for the permissions again.
+- Tested on macOS 27 with an RME Fireface UCX II. The audio path and the scripting route are in daily use. The built-in volume keys are new, so please open an issue if they misbehave on your Mac.
+
+- `build.sh` signs ad-hoc unless you have a code signing identity (set `SIGN_ID`). With ad-hoc signing, macOS may ask for the permissions again after a rebuild.
 - Logs go to `~/Library/Logs/FireVol.log`, only on start, device changes and audio glitches.
 
 ## License
